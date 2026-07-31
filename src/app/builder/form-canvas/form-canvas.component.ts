@@ -1,16 +1,26 @@
-import { CommonModule } from '@angular/common';
-import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { FieldConfig, FieldTypeDefinition } from '../../models/field-config.model';
-import { FormBuilderService } from '../../services/form-builder.service';
+import { CommonModule } from "@angular/common";
+import { CdkDrag, CdkDragDrop, CdkDropList } from "@angular/cdk/drag-drop";
+import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { MatIconModule } from "@angular/material/icon";
+import { MatButtonModule } from "@angular/material/button";
+import { MatTooltipModule } from "@angular/material/tooltip";
+import {
+  FieldConfig,
+  FieldTypeDefinition,
+} from "../../models/field-config.model";
+import { FormBuilderService } from "../../services/form-builder.service";
 
 @Component({
-  selector: 'app-form-canvas',
+  selector: "app-form-canvas",
   standalone: true,
-  imports: [CommonModule, CdkDropList, CdkDrag, MatIconModule, MatButtonModule, MatTooltipModule],
+  imports: [
+    CommonModule,
+    CdkDropList,
+    CdkDrag,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+  ],
   template: `
     <div
       cdkDropList
@@ -31,6 +41,7 @@ import { FormBuilderService } from '../../services/form-builder.service';
         cdkDrag
         [cdkDragData]="field"
         class="field-card"
+        [style.width]="field.layout?.width ?? '650px'"
         [class.selected]="selectedId === field.id"
         (click)="select(field.id, $event)"
       >
@@ -47,7 +58,11 @@ import { FormBuilderService } from '../../services/form-builder.service';
           >
             <mat-icon>content_copy</mat-icon>
           </button>
-          <button mat-icon-button matTooltip="Delete" (click)="remove(field.id, $event)">
+          <button
+            mat-icon-button
+            matTooltip="Delete"
+            (click)="remove(field.id, $event)"
+          >
             <mat-icon>delete_outline</mat-icon>
           </button>
         </div>
@@ -61,6 +76,12 @@ import { FormBuilderService } from '../../services/form-builder.service';
             (fieldSelected)="fieldSelected.emit($event)"
           ></app-form-canvas>
         </div>
+
+        <!-- Resize Handle -->
+        <div
+          class="resize-handle"
+          (mousedown)="startResize(field, $event)"
+        ></div>
 
         <div class="drag-placeholder" *cdkDragPlaceholder></div>
       </div>
@@ -96,12 +117,15 @@ import { FormBuilderService } from '../../services/form-builder.service';
         margin-bottom: 8px;
       }
       .field-card {
+        position: relative;
         background: #fff;
         border: 1px solid rgba(0, 0, 0, 0.1);
         border-radius: 10px;
         padding: 10px 12px;
         cursor: pointer;
-        transition: border-color 0.15s, box-shadow 0.15s;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
       }
       .field-card:hover {
         border-color: rgba(63, 81, 181, 0.4);
@@ -132,7 +156,7 @@ import { FormBuilderService } from '../../services/form-builder.service';
       .field-key {
         font-size: 12px;
         color: rgba(0, 0, 0, 0.4);
-        font-family: 'Roboto Mono', monospace;
+        font-family: "Roboto Mono", monospace;
       }
       .spacer {
         flex: 1;
@@ -143,11 +167,73 @@ import { FormBuilderService } from '../../services/form-builder.service';
         border-left: 2px solid rgba(63, 81, 181, 0.25);
         min-height: 48px;
       }
-      .drag-placeholder {
-        display: none;
+      /* Old placeholder style
+       .drag-placeholder {
+       display: none;
       }
-    `
-  ]
+      */
+      .drag-placeholder {
+        height: 52px;
+        border: 2px dashed #d0d0d0;
+        border-radius: 10px;
+        background: #f5f5f5;
+      }
+
+      /* Floating card while dragging */
+      .cdk-drag-preview {
+        background: #f5f5f5;
+        color: #424242;
+        border: 1px solid #d6d6d6;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      }
+
+      /* Highlight the canvas while dragging */
+      .canvas-list.cdk-drop-list-dragging {
+        background: #fafafa;
+        border-radius: 12px;
+        transition: background 0.2s ease;
+      }
+
+      /* Smooth movement after dropping */
+      .cdk-drag-animating {
+        transition: transform 200ms ease;
+      }
+
+      /* Keep icons and text readable */
+      .cdk-drag-preview .field-label,
+      .cdk-drag-preview .field-key,
+      .cdk-drag-preview .type-icon,
+      .cdk-drag-preview .drag-handle,
+      .cdk-drag-preview mat-icon {
+        color: #424242 !important;
+      }
+      .palette-drag-preview {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #e0e0e0;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        font-size: 14px;
+      }
+
+      .resize-handle {
+        position: absolute;
+        right: -6px;
+        bottom: -6px;
+
+        width: 12px;
+        height: 12px;
+
+        background: #3f51b5;
+        border-radius: 50%;
+
+        cursor: ew-resize;
+      }
+    `,
+  ],
 })
 export class FormCanvasComponent {
   /** Root call passes no parentId; nested calls (inside a section) pass the section's id */
@@ -160,20 +246,20 @@ export class FormCanvasComponent {
   constructor(private readonly builderService: FormBuilderService) {}
 
   get listId(): string {
-    return this.parentId ? `canvas-list-${this.parentId}` : 'canvas-list';
+    return this.parentId ? `canvas-list-${this.parentId}` : "canvas-list";
   }
 
   /** Every canvas drop-list (root + every section) must be connected to each other + the palette,
    *  so a field can be dragged in/out of sections and reordered anywhere. */
   get connectedLists(): string[] {
-    return ['palette-list', ...this.allCanvasListIds()];
+    return ["palette-list", ...this.allCanvasListIds()];
   }
 
   private allCanvasListIds(): string[] {
-    const ids: string[] = ['canvas-list'];
+    const ids: string[] = ["canvas-list"];
     const walk = (fields: FieldConfig[]) => {
       for (const f of fields) {
-        if (f.type === 'section') {
+        if (f.type === "section") {
           ids.push(`canvas-list-${f.id}`);
           walk(f.children ?? []);
         }
@@ -185,17 +271,17 @@ export class FormCanvasComponent {
 
   iconFor(field: FieldConfig): string {
     const icons: Record<string, string> = {
-      text: 'short_text',
-      number: 'tag',
-      textarea: 'notes',
-      select: 'arrow_drop_down_circle',
-      radio: 'radio_button_checked',
-      checkbox: 'check_box',
-      date: 'event',
-      file: 'upload_file',
-      section: 'view_agenda'
+      text: "short_text",
+      number: "tag",
+      textarea: "notes",
+      select: "arrow_drop_down_circle",
+      radio: "radio_button_checked",
+      checkbox: "check_box",
+      date: "event",
+      file: "upload_file",
+      section: "view_agenda",
     };
-    return icons[field.type] ?? 'help_outline';
+    return icons[field.type] ?? "help_outline";
   }
 
   select(id: string, event: Event): void {
@@ -214,8 +300,45 @@ export class FormCanvasComponent {
     this.builderService.duplicateField(id);
   }
 
-  onDrop(event: CdkDragDrop<FieldConfig[], FieldConfig[] | FieldTypeDefinition[], FieldConfig | FieldTypeDefinition>): void {
-    const fromPaletteId = event.previousContainer.id === 'palette-list';
+  private resizingField: FieldConfig | null = null;
+  private startX = 0;
+  private startWidth = 0;
+
+  startResize(field: FieldConfig, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.resizingField = field;
+    this.startX = event.clientX;
+    this.startWidth = parseInt(field.layout?.width || "200", 10);
+    document.addEventListener("mousemove", this.onResizing);
+    document.addEventListener("mouseup", this.stopResize);
+  }
+
+  onResizing = (event: MouseEvent) => {
+    if (!this.resizingField) return;
+    const delta = event.clientX - this.startX;
+    const newWidth = this.startWidth + delta;
+    this.resizingField.layout = {
+      ...this.resizingField.layout,
+      width: `${newWidth}px`,
+    };
+  };
+
+  stopResize = () => {
+  this.resizingField = null;
+  document.removeEventListener("mousemove", this.onResizing);
+  document.removeEventListener("mouseup", this.stopResize);
+};
+
+
+  onDrop(
+    event: CdkDragDrop<
+      FieldConfig[],
+      FieldConfig[] | FieldTypeDefinition[],
+      FieldConfig | FieldTypeDefinition
+    >,
+  ): void {
+    const fromPaletteId = event.previousContainer.id === "palette-list";
 
     if (fromPaletteId) {
       // A brand-new field type was dropped from the palette
@@ -226,7 +349,11 @@ export class FormCanvasComponent {
 
     if (event.previousContainer === event.container) {
       // Reordering within the same list
-      this.builderService.moveField(this.parentId, event.previousIndex, event.currentIndex);
+      this.builderService.moveField(
+        this.parentId,
+        event.previousIndex,
+        event.currentIndex,
+      );
     } else {
       // Moved between two different canvas lists (e.g. in/out of a section)
       const fromParentId = extractParentId(event.previousContainer.id);
@@ -235,13 +362,13 @@ export class FormCanvasComponent {
         fromParentId,
         toParentId,
         event.previousIndex,
-        event.currentIndex
+        event.currentIndex,
       );
     }
   }
 }
 
 function extractParentId(listId: string): string | undefined {
-  const prefix = 'canvas-list-';
+  const prefix = "canvas-list-";
   return listId.startsWith(prefix) ? listId.slice(prefix.length) : undefined;
 }

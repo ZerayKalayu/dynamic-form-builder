@@ -1,24 +1,24 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { FormSchema } from '../models/field-config.model';
-import { FormBuilderService } from '../services/form-builder.service';
-import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
-import { FieldPaletteComponent } from './field-palette/field-palette.component';
-import { FieldPropertiesComponent } from './field-properties/field-properties.component';
-import { FormCanvasComponent } from './form-canvas/form-canvas.component';
-import { JsonViewComponent } from './json-view/json-view.component';
+import { CommonModule } from "@angular/common";
+import { Component } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
+import { MatIconModule } from "@angular/material/icon";
+import { MatInputModule } from "@angular/material/input";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
+import { MatTabsModule } from "@angular/material/tabs";
+import { MatToolbarModule } from "@angular/material/toolbar";
+import { MatTooltipModule } from "@angular/material/tooltip";
+import { FormSchema } from "../models/field-config.model";
+import { FormBuilderService } from "../services/form-builder.service";
+import { DynamicFormComponent } from "../dynamic-form/dynamic-form.component";
+import { FieldPaletteComponent } from "./field-palette/field-palette.component";
+import { FieldPropertiesComponent } from "./field-properties/field-properties.component";
+import { FormCanvasComponent } from "./form-canvas/form-canvas.component";
+import { JsonViewComponent } from "./json-view/json-view.component";
 
 @Component({
-  selector: 'app-form-builder',
+  selector: "app-form-builder",
   standalone: true,
   imports: [
     CommonModule,
@@ -35,14 +35,19 @@ import { JsonViewComponent } from './json-view/json-view.component';
     FormCanvasComponent,
     FieldPropertiesComponent,
     JsonViewComponent,
-    DynamicFormComponent
+    DynamicFormComponent,
   ],
   template: `
     <mat-toolbar color="primary" class="toolbar">
-      <mat-icon class="brand-icon">dashboard_customize</mat-icon>
-      <span class="brand">Angular Form Builder</span>
+      <!--<mat-icon class="brand-icon">dashboard_customize</mat-icon> -->
+      <img src="assets/logo.svg" alt="Civitas Mesob" class="brand-logo" />
+      <span class="brand">Civitas Mesob — Form Builder</span>
 
-      <mat-form-field appearance="outline" class="title-field" subscriptSizing="dynamic">
+      <mat-form-field
+        appearance="outline"
+        class="title-field"
+        subscriptSizing="dynamic"
+      >
         <input
           matInput
           [ngModel]="schema.title"
@@ -61,26 +66,34 @@ import { JsonViewComponent } from './json-view/json-view.component';
 
     <mat-tab-group class="tabs" animationDuration="150ms">
       <!-- DESIGN TAB -->
-      <mat-tab label="Design">
+      <mat-tab label="Form Definition(Design)">
         <div class="design-layout">
           <aside class="pane palette-pane">
             <app-field-palette></app-field-palette>
           </aside>
 
           <main class="pane canvas-pane">
-            <app-form-canvas [fields]="schema.fields" [selectedId]="selectedFieldId"></app-form-canvas>
+            <app-form-canvas
+              [fields]="schema.fields"
+              [selectedId]="selectedFieldId"
+            ></app-form-canvas>
           </main>
 
           <aside class="pane properties-pane">
-            <app-field-properties [field]="selectedField"></app-field-properties>
+            <app-field-properties
+              [field]="selectedField"
+            ></app-field-properties>
           </aside>
         </div>
       </mat-tab>
 
       <!-- PREVIEW TAB -->
-      <mat-tab label="Preview">
+      <mat-tab label="Form Preview">
         <div class="preview-layout">
-          <app-dynamic-form [schema]="schema" (submitted)="onPreviewSubmit($event)"></app-dynamic-form>
+          <app-dynamic-form
+            [schema]="schema"
+            (submitted)="onPreviewSubmit($event)"
+          ></app-dynamic-form>
         </div>
       </mat-tab>
 
@@ -102,8 +115,11 @@ import { JsonViewComponent } from './json-view/json-view.component';
         gap: 16px;
         flex: 0 0 auto;
       }
-      .brand-icon {
+      .brand-logo {
+        height: 36px;
+        width: 36px;
         margin-right: 4px;
+        border-radius: 4px;
       }
       .brand {
         font-weight: 600;
@@ -159,11 +175,14 @@ import { JsonViewComponent } from './json-view/json-view.component';
         display: flex;
         justify-content: center;
       }
-    `
-  ]
+    `,
+  ],
 })
 export class FormBuilderComponent {
-  constructor(private readonly builderService: FormBuilderService, private readonly snackBar: MatSnackBar) {}
+  constructor(
+    private readonly builderService: FormBuilderService,
+    private readonly snackBar: MatSnackBar,
+  ) {}
 
   get schema(): FormSchema {
     return this.builderService.schema();
@@ -190,7 +209,11 @@ export class FormBuilderComponent {
   }
 
   onPreviewSubmit(value: Record<string, unknown>): void {
-    console.log('Form submitted:', value);
-    this.snackBar.open('Form submitted — check the console for the value', 'Dismiss', { duration: 3000 });
+    console.log("Form submitted:", value);
+    this.snackBar.open(
+      "Form submitted — check the console for the value",
+      "Dismiss",
+      { duration: 3000 },
+    );
   }
 }

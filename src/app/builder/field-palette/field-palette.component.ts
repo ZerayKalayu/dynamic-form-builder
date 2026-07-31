@@ -9,7 +9,7 @@ import { FIELD_TYPE_DEFINITIONS, FieldTypeDefinition } from '../../models/field-
   standalone: true,
   imports: [CommonModule, MatIconModule, CdkDropList, CdkDrag],
   template: `
-    <h3 class="panel-title">Fields</h3>
+    <h3 class="panel-title">Form Elements</h3>
     <div
       cdkDropList
       id="palette-list"
@@ -40,7 +40,7 @@ import { FIELD_TYPE_DEFINITIONS, FieldTypeDefinition } from '../../models/field-
       .panel-title {
         margin: 0 0 12px 0;
         font-size: 14px;
-        font-weight: 600;
+        font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: rgba(0, 0, 0, 0.6);

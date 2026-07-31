@@ -1,19 +1,19 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
-import { FieldConfig } from '../../models/field-config.model';
+import { CommonModule } from "@angular/common";
+import { Component, Input } from "@angular/core";
+import { FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
+import { MatCheckboxModule } from "@angular/material/checkbox";
+import { MatDatepickerModule } from "@angular/material/datepicker";
+import { MatNativeDateModule } from "@angular/material/core";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatIconModule } from "@angular/material/icon";
+import { MatInputModule } from "@angular/material/input";
+import { MatRadioModule } from "@angular/material/radio";
+import { MatSelectModule } from "@angular/material/select";
+import { FieldConfig } from "../../models/field-config.model";
 
 @Component({
-  selector: 'app-dynamic-field',
+  selector: "app-dynamic-field",
   standalone: true,
   imports: [
     CommonModule,
@@ -26,7 +26,7 @@ import { FieldConfig } from '../../models/field-config.model';
     MatDatepickerModule,
     MatNativeDateModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
   ],
   template: `
     <ng-container [formGroup]="group" *ngIf="config as f">
@@ -44,16 +44,32 @@ import { FieldConfig } from '../../models/field-config.model';
           [placeholder]="f.placeholder || ''"
         />
         <mat-hint *ngIf="f.hint">{{ f.hint }}</mat-hint>
-        <mat-error *ngIf="group.get(f.key)?.hasError('required')">{{ f.label }} is required</mat-error>
-        <mat-error *ngIf="group.get(f.key)?.hasError('pattern')">Invalid format</mat-error>
-        <mat-error *ngIf="group.get(f.key)?.hasError('minlength')">Too short</mat-error>
-        <mat-error *ngIf="group.get(f.key)?.hasError('maxlength')">Too long</mat-error>
-        <mat-error *ngIf="group.get(f.key)?.hasError('min')">Value too small</mat-error>
-        <mat-error *ngIf="group.get(f.key)?.hasError('max')">Value too large</mat-error>
+        <mat-error *ngIf="group.get(f.key)?.hasError('required')"
+          >{{ f.label }} is required</mat-error
+        >
+        <mat-error *ngIf="group.get(f.key)?.hasError('pattern')"
+          >Invalid format</mat-error
+        >
+        <mat-error *ngIf="group.get(f.key)?.hasError('minlength')"
+          >Too short</mat-error
+        >
+        <mat-error *ngIf="group.get(f.key)?.hasError('maxlength')"
+          >Too long</mat-error
+        >
+        <mat-error *ngIf="group.get(f.key)?.hasError('min')"
+          >Value too small</mat-error
+        >
+        <mat-error *ngIf="group.get(f.key)?.hasError('max')"
+          >Value too large</mat-error
+        >
       </mat-form-field>
 
       <!-- Textarea -->
-      <mat-form-field *ngIf="f.type === 'textarea'" appearance="outline" class="full-width">
+      <mat-form-field
+        *ngIf="f.type === 'textarea'"
+        appearance="outline"
+        class="full-width"
+      >
         <mat-label>{{ f.label }}</mat-label>
         <textarea
           matInput
@@ -62,17 +78,27 @@ import { FieldConfig } from '../../models/field-config.model';
           [placeholder]="f.placeholder || ''"
         ></textarea>
         <mat-hint *ngIf="f.hint">{{ f.hint }}</mat-hint>
-        <mat-error *ngIf="group.get(f.key)?.hasError('required')">{{ f.label }} is required</mat-error>
+        <mat-error *ngIf="group.get(f.key)?.hasError('required')"
+          >{{ f.label }} is required</mat-error
+        >
       </mat-form-field>
 
       <!-- Select -->
-      <mat-form-field *ngIf="f.type === 'select'" appearance="outline" class="full-width">
+      <mat-form-field
+        *ngIf="f.type === 'select'"
+        appearance="outline"
+        class="full-width"
+      >
         <mat-label>{{ f.label }}</mat-label>
         <mat-select [formControlName]="f.key">
-          <mat-option *ngFor="let opt of f.options" [value]="opt.value">{{ opt.label }}</mat-option>
+          <mat-option *ngFor="let opt of f.options" [value]="opt.value">{{
+            opt.label
+          }}</mat-option>
         </mat-select>
         <mat-hint *ngIf="f.hint">{{ f.hint }}</mat-hint>
-        <mat-error *ngIf="group.get(f.key)?.hasError('required')">{{ f.label }} is required</mat-error>
+        <mat-error *ngIf="group.get(f.key)?.hasError('required')"
+          >{{ f.label }} is required</mat-error
+        >
       </mat-form-field>
 
       <!-- Radio -->
@@ -93,15 +119,72 @@ import { FieldConfig } from '../../models/field-config.model';
       </div>
 
       <!-- Date -->
-      <mat-form-field *ngIf="f.type === 'date'" appearance="outline" class="full-width">
+      <mat-form-field
+        *ngIf="f.type === 'date'"
+        appearance="outline"
+        class="full-width"
+      >
         <mat-label>{{ f.label }}</mat-label>
         <input matInput [matDatepicker]="picker" [formControlName]="f.key" />
-        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker-toggle
+          matIconSuffix
+          [for]="picker"
+        ></mat-datepicker-toggle>
         <mat-datepicker #picker></mat-datepicker>
         <mat-hint *ngIf="f.hint">{{ f.hint }}</mat-hint>
-        <mat-error *ngIf="group.get(f.key)?.hasError('required')">{{ f.label }} is required</mat-error>
+        <mat-error *ngIf="group.get(f.key)?.hasError('required')"
+          >{{ f.label }} is required</mat-error
+        >
       </mat-form-field>
 
+      <!-- Color Picker -->
+      <mat-form-field
+        *ngIf="f.type === 'color'"
+        appearance="outline"
+        class="full-width"
+      >
+        <mat-label>{{ f.label }}</mat-label>
+        <input
+          matInput
+          type="color"
+          [formControlName]="f.key"
+          [placeholder]="f.placeholder || ''"
+        />
+        <mat-hint *ngIf="f.hint">{{ f.hint }}</mat-hint>
+        <mat-error *ngIf="group.get(f.key)?.hasError('required')"
+          >{{ f.label }} is required</mat-error
+        >
+      </mat-form-field>
+
+      <!-- Email -->
+      <mat-form-field
+        *ngIf="f.type === 'email'"
+        appearance="outline"
+        class="full-width"
+      >
+        <mat-label>{{ f.label }}</mat-label>
+
+        <input
+          matInput
+          type="email"
+          [formControlName]="f.key"
+          [placeholder]="f.placeholder || 'name@example.com'"
+          autocomplete="email"
+        />
+
+        <mat-hint *ngIf="f.hint">
+          {{ f.hint }}
+        </mat-hint>
+
+        <mat-error *ngIf="group.get(f.key)?.hasError('required')">
+          {{ f.label }} is required
+        </mat-error>
+
+        <mat-error *ngIf="group.get(f.key)?.hasError('email')">
+          Please enter a valid email address.
+        </mat-error>
+      </mat-form-field>
+      
       <!-- File -->
       <div *ngIf="f.type === 'file'" class="field-block">
         <label class="radio-label">{{ f.label }}</label>
@@ -110,7 +193,7 @@ import { FieldConfig } from '../../models/field-config.model';
             <mat-icon>upload_file</mat-icon>
             Choose file
           </button>
-          <span class="file-name">{{ fileName || 'No file selected' }}</span>
+          <span class="file-name">{{ fileName || "No file selected" }}</span>
         </div>
         <input
           #fileInput
@@ -158,23 +241,26 @@ import { FieldConfig } from '../../models/field-config.model';
         font-size: 13px;
         color: rgba(0, 0, 0, 0.6);
       }
-    `
-  ]
+    `,
+  ],
 })
 export class DynamicFieldComponent {
   @Input({ required: true }) config!: FieldConfig;
   @Input({ required: true }) group!: FormGroup;
 
-  fileName = '';
+  fileName = "";
 
   onFileChange(event: Event, key: string): void {
     const input = event.target as HTMLInputElement;
     const files = input.files;
     if (files && files.length) {
-      this.fileName = files.length === 1 ? files[0].name : `${files.length} files selected`;
-      this.group.get(key)?.setValue(files.length === 1 ? files[0] : Array.from(files));
+      this.fileName =
+        files.length === 1 ? files[0].name : `${files.length} files selected`;
+      this.group
+        .get(key)
+        ?.setValue(files.length === 1 ? files[0] : Array.from(files));
     } else {
-      this.fileName = '';
+      this.fileName = "";
       this.group.get(key)?.setValue(null);
     }
   }
